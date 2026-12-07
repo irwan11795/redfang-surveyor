@@ -223,8 +223,8 @@ export function stageShot(game, name, step) {
     game.camera.zoom = 1;
     setBanner(game, 'NYX PRIME SURVEYED', '9/12 worlds — +3 Xenocrystal banked', 3.5, 'gold');
     game.log = [
+      { t: 240, text: 'FUEL SCOOP: Kestrel Gate +15.5 fuel — gas giant skim' },
       { t: 252, text: 'SURVEYED NYX PRIME (9/12) — yield banked' },
-      { t: 253, text: 'FUEL SCOOP: Kestrel Gate +15.5 fuel — gas giant skim' },
       { t: 254, text: 'FOUND: Crystal cache — NYX PRIME (+200 cr)' },
       { t: 255, text: 'FLARE WARNING: 20s — shelter in a nebula' },
       { t: 258, text: 'FLARE IN 00:17 — shelter in a nebula' },
