@@ -48,8 +48,8 @@ export function stageShot(game, name, step) {
 
   if (name === 'cover') {
     // Mid-slingshot around VORTEX, REDFANG closing, flare warning counting down.
-    // Banked: 5 worlds (630 cr, 6 He-3, 16 Ti, 1 Xeno) + anomalies (60 cr, 8 Ti,
-    // 1 Xeno) + NYX vein (3 Xeno) = 690 cr, 6 He-3, 24 Ti, 5 Xeno; one pirate
+    // Banked: 5 worlds (630 cr, 6 He-3, 16 Ti, 1 Xeno) + anomalies (60 cr, 18 Ti,
+    // 1 Xeno) + NYX vein (3 Xeno) = 690 cr, 6 He-3, 34 Ti, 5 Xeno; one pirate
     // ram stole 15% (103 cr) and 12 hull: final 587 cr, hull 88.
     game.time = 85;
     bank(game, ['vesta', 'kepler', 'meridian', 'solace', 'emberfall'], [
@@ -167,13 +167,16 @@ export function stageShot(game, name, step) {
     game.pirate.y = 1000;
     setFlare(game, 1, 195);
     runSteps(game, step, { thrust: false, brake: false, left: false, right: false, scan: false, scanHold: false }, 30);
-    game.camera.x = 1900;
-    game.camera.y = 980;
-    game.camera.zoom = 0.45;
+    // Zoomed a touch wider (0.42) and panned right so NYX PRIME's anomaly
+    // label clears the right frame edge at the lower-right diamond angle;
+    // panned up so KEPLER-442b's name clears the pirate tracker bar.
+    game.camera.x = 1930;
+    game.camera.y = 940;
+    game.camera.zoom = 0.42;
     game.log = [
-      { t: 188, text: 'SURVEYED THALEIA (7/12) — yield banked' },
+      { t: 188, text: 'SURVEYED GLACIES (6/12) — yield banked' },
       { t: 191, text: 'FOUND: Xenocrystal reef — THALEIA (+2 Xeno)' },
-      { t: 194, text: 'SURVEYED GLACIES (6/12) — yield banked' },
+      { t: 194, text: 'SURVEYED THALEIA (7/12) — yield banked' },
       { t: 195, text: 'FLARE WARNING: 20s — shelter in a nebula' },
       { t: 199, text: 'Low fuel — Meridian depot or Kestrel scoop?' },
     ];
@@ -185,9 +188,9 @@ export function stageShot(game, name, step) {
     // Late run: NYX PRIME just surveyed, 9/12. Banked: 9 worlds + anomalies =
     // 1,647 cr, 46 He-3, 34 Ti, 12 Xeno (carried from the route's totals, then
     // Kestrel and Nyx surveyed with their anomalies; the Nyx vein was already
-    // banked at the cover, so it is not counted twice). Hull 76: one full
-    // flare outside a nebula took 24, then a depot visit is not in this run —
-    // the 12 hull lost to the cover's ram plus 12 to a flare graze.
+    // banked at the cover, so it is not counted twice). Hull 76: 100 − 12
+    // (the cover's ram, carried) − 12 (a flare graze); no depot visit in
+    // this run.
     game.time = 260;
     bank(game, ['vesta', 'kepler', 'meridian', 'solace', 'emberfall', 'glacies', 'thaleia', 'kestrel', 'nyx'], [
       { world: 'vesta', idx: 0 },
@@ -221,10 +224,11 @@ export function stageShot(game, name, step) {
     setBanner(game, 'NYX PRIME SURVEYED', '9/12 worlds — +3 Xenocrystal banked', 3.5, 'gold');
     game.log = [
       { t: 252, text: 'SURVEYED NYX PRIME (9/12) — yield banked' },
-      { t: 253, text: 'FOUND: Xenocrystal vein — NYX PRIME (+3 Xeno)' },
+      { t: 253, text: 'FUEL SCOOP: Kestrel Gate +15.5 fuel — gas giant skim' },
       { t: 254, text: 'FOUND: Crystal cache — NYX PRIME (+200 cr)' },
       { t: 255, text: 'FLARE WARNING: 20s — shelter in a nebula' },
-      { t: 258, text: 'SOLAR FLARE ACTIVE — seek nebula shelter' },
+      { t: 258, text: 'FLARE IN 00:17 — shelter in a nebula' },
+      { t: 259, text: 'SCORE 3.767 = 1.647 + 480 + 510 + 230 + 900' },
     ];
     updateScore(game);
     return;

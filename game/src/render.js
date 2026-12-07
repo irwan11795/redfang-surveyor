@@ -18,7 +18,7 @@ function w2s(game, x, y) {
 function inHudPanel(game, x, y) {
   if (y < 64) return true; // top bar
   if (x >= 14 && x <= 444 && y >= 72 && y <= 106) return true; // pirate tracker
-  const n = game.log.slice(-5).length;
+  const n = game.log.slice(-6).length;
   const panelH = 10 + 22 + n * 20 + 10;
   const panelY = CANVAS_H - 14 - panelH;
   if (x >= 14 && x <= 484 && y >= panelY && y <= panelY + panelH) return true; // log panel
@@ -202,7 +202,7 @@ function drawPlanet(ctx, game, w) {
       ctx.stroke();
       break;
   }
-  // Survey ring + name label.
+  // Survey ring.
   ctx.strokeStyle = w.surveyed ? PALETTE.cyan : 'rgba(238, 241, 245, 0.35)';
   ctx.lineWidth = 1.5;
   ctx.setLineDash(w.surveyed ? [] : [4, 4]);
@@ -211,16 +211,35 @@ function drawPlanet(ctx, game, w) {
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.restore();
+}
+
+// World labels (name + revealed-anomaly diamonds) are painted in a second
+// pass, after the ship and pirate: a label must never be struck through by
+// the scan ring or hidden under the ship's arrow — it reads in full.
+function drawPlanetLabels(ctx, game, w) {
+  const p = w2s(game, w.x, w.y);
+  const z = game.camera.zoom;
+  const r = Math.max(3, w.r * z);
+  if (p.x < -r - 80 || p.x > CANVAS_W + r + 80 || p.y < -r - 80 || p.y > CANVAS_H + r + 80) return;
   if (!inHudPanel(game, p.x, p.y - r - 14)) {
     ctx.font = `bold ${Math.max(11, 13 * z)}px system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = w.surveyed ? PALETTE.cyan : PALETTE.text;
-    ctx.fillText(`${w.surveyed ? '✓ ' : ''}${w.name}`, p.x, p.y - r - 14);
+    const label = `${w.surveyed ? '✓ ' : ''}${w.name}`;
+    const tw = ctx.measureText(label).width;
+    // A name centred off-frame would read half-cut: drop it instead of
+    // painting a clipped label at the edge.
+    if (p.x - tw / 2 >= 0 && p.x + tw / 2 <= CANVAS_W) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = w.surveyed ? PALETTE.cyan : PALETTE.text;
+      ctx.fillText(label, p.x, p.y - r - 14);
+    }
   }
-  // Revealed anomalies: diamond markers with labels.
+  // Revealed anomalies: diamond markers with labels. The diamonds sit
+  // low-right of the world (0.45 rad), clear of the name line above and of
+  // the neighbour up-right — the old -0.9 rad put the diamond on the name's
+  // last letters at map zoom and ran long labels into the next world.
   w.anomalies.forEach((a, i) => {
     if (!a.revealed) return;
-    const ang = -0.9 + i * 0.9;
+    const ang = 0.45 + i * 0.9;
     const ax = p.x + Math.cos(ang) * (r + 26);
     const ay = p.y + Math.sin(ang) * (r + 26);
     ctx.fillStyle = PALETTE.gold;
@@ -231,6 +250,10 @@ function drawPlanet(ctx, game, w) {
     ctx.restore();
     if (!inHudPanel(game, ax + 50, ay + 4)) {
       ctx.font = '11px system-ui, sans-serif';
+      const tw = ctx.measureText(a.label).width;
+      // Dark tag behind the label so it reads over bright planet discs too.
+      ctx.fillStyle = 'rgba(5, 7, 15, 0.72)';
+      ctx.fillRect(ax + 6, ay - 8, tw + 6, 15);
       ctx.fillStyle = PALETTE.gold;
       ctx.textAlign = 'left';
       ctx.fillText(a.label, ax + 9, ay + 4);
@@ -426,6 +449,10 @@ export function draw(game) {
   ctx.fillStyle = PALETTE.cyan;
   ctx.fillText('S.V. KESTREL', sp.x, sp.y - 22);
 
+  // World labels last (before the HUD): names + anomaly diamonds sit on top
+  // of the scan ring, the pirate and the ship's arrow, so they read in full.
+  for (const w of game.worlds) drawPlanetLabels(ctx, game, w);
+
   drawHud(ctx, game);
   drawBanner(ctx, game);
   if (game.screen === 'title') drawTitle(ctx, game);
@@ -536,7 +563,8 @@ function drawHud(ctx, game) {
   ctx.fillText(ps.intent, 460, ty + 22);
 
   // Discovery log, bottom-left: title plus every line inside the panel.
-  const logs = game.log.slice(-5);
+  // Up to 6 lines: the discovery frame tallies its score on a sixth line.
+  const logs = game.log.slice(-6);
   const lineH = 20;
   const panelH = 10 + 22 + logs.length * lineH + 10;
   const panelY = CANVAS_H - 14 - panelH;
